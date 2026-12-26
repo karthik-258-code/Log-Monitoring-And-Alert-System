@@ -1,18 +1,19 @@
 # Python
 __pycache__/
 *.py[cod]
-*.so
+.pytest_cache/
 
 # Virtual environment
 .venv/
 venv/
 
-# SQLite database
-/data/logs.db
+# Database
+/data/
 
 # IDE files
 .vscode/
 .idea/
 
-# Logs
+# Logs, except the samples
 *.log
+!logs/sample_*.log

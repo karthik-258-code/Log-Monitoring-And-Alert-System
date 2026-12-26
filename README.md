@@ -1,80 +1,85 @@
 # Server Log Monitoring and Alert System
 
-A beginner-to-intermediate Python project to read, parse, store, analyze, and alert on server log data.
-
-## Features
-
-- Reads common log formats (Apache access logs, system logs)
-- Parses log entries to extract timestamps, IP addresses, error codes, and messages
-- Stores parsed log records in a SQLite database (`data/logs.db`)
-- Detects suspicious patterns, including:
-  - Repeated failed login attempts
-  - High error rates
-  - Suspicious IP activity
-- Provides summary statistics:
-  - Total logs processed
-  - Error frequency over time
-  - Most common IP addresses
-- Offers a simple CLI dashboard to query logs and view alerts
-- Generates alerts when suspicious patterns are detected
-
-## Project Structure
+A command-line tool that reads web server and system logs, finds signs of attacks and outages, and can watch a live log. It is written in Python and stores logs in SQLite.
 
 ```
-/log_monitor
-  ├── __init__.py
-  ├── cli.py
-  ├── parser.py
-  ├── database.py
-  ├── analysis.py
-  ├── report.py
-  └── utils.py
-
-/logs
-  ├── sample_apache.log
-  └── sample_syslog.log
-
-/data
-  └── logs.db
-
-README.md
-requirements.txt
+$ python -m log_monitor alerts
+[2026-03-11 08:30:00 to 08:30:20] Repeated failed logins: 198.51.100.23, 20 events
+[2026-03-11 08:40:00 to 08:40:39] Repeated failed logins: 203.0.113.50, 14 events
+[2026-03-11 09:05:00 to 09:05:30] Probing for weaknesses: 203.0.113.77, 12 events
+[2026-03-11 09:30:51 to 09:33:53] High server error rate: all web traffic, 18 events (22% of 27 requests had failed when this started)
+[2026-03-11 09:50:00 to 09:50:39] Very high request volume: 198.51.100.200, 160 events
 ```
 
-## Getting Started
+This is the output for the sample logs in `logs/`, which hide five known incidents in normal traffic.
 
-1. Create a virtual environment and install dependencies:
+## What it detects
+
+| Alert | Default rule |
+| --- | --- |
+| Repeated failed logins | 5 from one IP in 10 minutes (SSH password failures, HTTP 401) |
+| Probing for weaknesses | 10 rejected requests from one IP in 10 minutes (HTTP 400, 403, 404, 405) |
+| Very high request volume | 100 requests from one IP in 1 minute |
+| High server error rate | 20% of requests fail with a 5xx error over 5 minutes, with at least 20 requests |
+
+Every threshold is an option. Run `python -m log_monitor alerts --help` to see them.
+
+## Supported logs
+
+- Apache and Nginx access logs, in the common and combined formats
+- Syslog, in the classic format (`Mar 11 08:00:00`) and the ISO format used by newer Linux systems
+
+## Getting started
+
+Needs Python 3.11 or newer. There is nothing to install unless you want charts.
 
 ```bash
-python -m venv .venv
-.venv\Scripts\activate   # Windows
-pip install -r requirements.txt
+python -m log_monitor ingest --log-file logs/sample_apache.log logs/sample_syslog.log
+python -m log_monitor alerts
+python -m log_monitor stats
 ```
 
-2. Run the CLI dashboard:
+Loading the same file again adds only its new lines. Lines that aren't recognised are counted and shown.
+
+## Commands
+
+| Command | Purpose |
+| --- | --- |
+| `ingest --log-file FILE...` | Load log files into the database |
+| `alerts` | Find suspicious activity in stored logs |
+| `stats` | Show totals, the most active IPs and errors over time |
+| `query` | Search by `--ip`, `--status`, `--source`, `--contains` or `--since` |
+| `watch FILE` | Follow a live log and print alerts as they happen |
+
+`alerts`, `query` and `watch` accept `--json` for use in other tools. The database is `data/logs.db`; use `--db` before the command to choose another.
+
+**Watch a live log.** It keeps working when the log is rotated. It only prints alerts and does not store anything.
 
 ```bash
-python -m log_monitor.cli --help
+python -m log_monitor watch /var/log/auth.log
 ```
 
-3. Parse sample logs and store them in the database:
+**Save a chart of errors.** This needs `pip install -r requirements.txt`.
 
 ```bash
-python -m log_monitor.cli ingest --log-file logs/sample_apache.log
-python -m log_monitor.cli ingest --log-file logs/sample_syslog.log
+python -m log_monitor stats --chart docs/errors.png
 ```
 
-4. View summary statistics and alerts:
+![Bar chart of web errors over time](docs/errors.png)
+
+**Time zones.** Times are stored and shown in UTC. Classic syslog doesn't record a time zone, so if the server isn't on UTC, add an offset to `ingest` or `watch`, such as `--utc-offset=+05:30`.
+
+## Limitations
+
+- An attack spread over many IP addresses stays below the per-IP thresholds.
+- Login pages that answer a wrong password with status 200 or a redirect look like normal traffic.
+- Many people behind one shared address can look like one busy IP. Raise the thresholds if that happens.
+
+## Tests
 
 ```bash
-python -m log_monitor.cli stats
-python -m log_monitor.cli alerts
+pip install -r requirements-dev.txt
+python -m pytest
 ```
 
-## Sample Logs
-
-The `logs/` folder contains example Apache and syslog entries for testing.
-
-## Extending the Project
-
-You can add additional parsers, integrate with real-time log streams, or build a small web dashboard with Flask.
+The sample logs are generated by `scripts/make_sample_logs.py`. The tests check that each hidden incident is found and that nothing else is reported.

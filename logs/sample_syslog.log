@@ -1,7 +1,21 @@
-Mar 11 08:00:00 myserver systemd[1]: Started Session 1 of user root.
-Mar 11 08:00:01 myserver sshd[1234]: Failed password for invalid user admin from 198.51.100.23 port 60234 ssh2
-Mar 11 08:00:01 myserver sshd[1234]: Failed password for invalid user admin from 198.51.100.23 port 60234 ssh2
-Mar 11 08:00:02 myserver sshd[1234]: Accepted password for user bob from 192.0.2.17 port 60235 ssh2
-Mar 11 08:00:03 myserver sshd[1234]: Failed password for invalid user admin from 198.51.100.23 port 60234 ssh2
-Mar 11 08:00:04 myserver sshd[1234]: Failed password for invalid user admin from 198.51.100.23 port 60234 ssh2
-Mar 11 08:00:05 myserver sshd[1234]: Failed password for invalid user admin from 198.51.100.23 port 60234 ssh2
+Mar 11 08:00:00 myserver CRON[900]: (root) CMD (/usr/local/bin/backup.sh)
+Mar 11 08:03:00 myserver sshd[2003]: Failed password for bob from 192.0.2.17 port 60003 ssh2
+Mar 11 08:03:06 myserver sshd[2003]: Accepted password for bob from 192.0.2.17 port 60003 ssh2
+Mar 11 08:10:00 myserver CRON[910]: (root) CMD (/usr/local/bin/backup.sh)
+Mar 11 08:17:00 myserver sshd[2017]: Accepted password for alice from 192.0.2.17 port 60017 ssh2
+Mar 11 08:20:00 myserver CRON[920]: (root) CMD (/usr/local/bin/backup.sh)
+Mar 11 08:30:00 myserver CRON[930]: (root) CMD (/usr/local/bin/backup.sh)
+Mar 11 08:30:00 myserver sshd[1234]: Failed password for invalid user admin from 198.51.100.23 port 60234 ssh2
+Mar 11 08:30:02 myserver sshd[1234]: Failed password for root from 198.51.100.23 port 60234 ssh2
+Mar 11 08:30:04 myserver sshd[1234]: Failed password for invalid user test from 198.51.100.23 port 60234 ssh2
+Mar 11 08:30:06 myserver sshd[1234]: Failed password for invalid user oracle from 198.51.100.23 port 60234 ssh2
+Mar 11 08:30:08 myserver sshd[1234]: Failed password for invalid user ubuntu from 198.51.100.23 port 60234 ssh2
+Mar 11 08:30:10 myserver sshd[1234]: Failed password for invalid user git from 198.51.100.23 port 60234 ssh2
+Mar 11 08:30:12 myserver sshd[1234]: Failed password for invalid user postgres from 198.51.100.23 port 60234 ssh2
+Mar 11 08:30:14 myserver sshd[1234]: Failed password for invalid user pi from 198.51.100.23 port 60234 ssh2
+Mar 11 08:30:20 myserver sshd[1234]: message repeated 12 times: [ Failed password for root from 198.51.100.23 port 60234 ssh2]
+Mar 11 08:40:00 myserver CRON[940]: (root) CMD (/usr/local/bin/backup.sh)
+Mar 11 08:41:00 myserver sshd[2041]: Failed password for carol from 192.0.2.17 port 60041 ssh2
+Mar 11 08:41:06 myserver sshd[2041]: Failed password for carol from 192.0.2.17 port 60041 ssh2
+Mar 11 08:41:12 myserver sshd[2041]: Accepted password for carol from 192.0.2.17 port 60041 ssh2
+Mar 11 08:50:00 myserver CRON[950]: (root) CMD (/usr/local/bin/backup.sh)
